@@ -29,7 +29,7 @@ function llSessions(cfg, nowIso) {
     for (k = 1; k <= 6; k++) {
       var T = llAddDays(ld, 7 * k);
       var ov = llJson(cfg["sess:" + T], {});
-      var c = { id: T, date: ov.date || T, time: ov.time || "8:00 PM", maxCourts: Number(ov.max) || 0, opensDate: llAddDays(T, -17), cancelled: !!ov.cancel, keep: ov.keep || [], px: ov.px || {}, ropen: ov.ropen || "20:00", mcourts: ov.courts || null, week: null };
+      var c = { id: T, date: ov.date || T, time: ov.time || "8:00 PM", maxCourts: Number(ov.max) || 0, opensDate: llAddDays(T, -17), cancelled: !!ov.cancel, keep: ov.keep || [], px: ov.px || {}, play: ov.play || {}, ropen: ov.ropen || "20:00", mcourts: ov.courts || null, week: null };
       if (!c.cancelled) { num++; c.week = num; }
       all.push(c);
     }
@@ -110,7 +110,8 @@ function llState(rows, nowIso) {
       plan.courts = mkeys.map(function (k) { return { name: k, players: s.mcourts[k].map(function (n) { mplay.push(n); var pr = S.ladder && S.ladder.p ? S.ladder.p[n] : null; return { name: n, rank: pr ? pr.r : null, guest: /^Guest/.test(n) }; }) }; });
       plan.playing = mplay; plan.notes = (plan.notes || []).concat(["Courts were set manually by the admin for this session."]);
     }
-    return { id: s.id, week: s.week, date: s.date, time: s.time, maxCourts: s.maxCourts, px: s.px, confirmed: names, changes: bk.changes, plan: plan, activity: bk.act.slice(-30).reverse() };
+    var pshow = (now.date === s.date) || (now.date === llAddDays(s.date, 1) && now.time < "09:00");
+    return { id: s.id, week: s.week, date: s.date, time: s.time, maxCourts: s.maxCourts, px: s.px, play: pshow ? (s.play || {}) : {}, playRaw: s.play || {}, confirmed: names, changes: bk.changes, plan: plan, activity: bk.act.slice(-30).reverse() };
   }
   for (i = 0; i < S.open.length; i++) { built[S.open[i].id] = mk(S.open[i]); sessions.push(built[S.open[i].id]); }
   var results = [];
@@ -213,6 +214,12 @@ function llHandle(rows, b, isAdmin, nowIso) {
       if (!candById(b.session)) { return fail("Unknown session"); }
       if (!Array.isArray(b.names)) { return fail("names must be a list"); }
       setOv(b.session, { keep: b.names.slice(0, 12) });
+    } else if (op === "setPlay") {
+      if (!candById(b.session)) { return fail("Unknown session"); }
+      if (!b.map || typeof b.map !== "object") { return fail("map must be an object of league court letter to CourtX number"); }
+      var plm = {}; var plk;
+      for (plk in b.map) { if (/^[A-Z]$/.test(plk) && Number(b.map[plk]) > 0) { plm[plk] = Math.floor(Number(b.map[plk])); } }
+      setOv(b.session, { play: plm });
     } else if (op === "setPhysical") {
       if (!candById(b.session)) { return fail("Unknown session"); }
       if (!b.map || typeof b.map !== "object") { return fail("map must be an object of name to court number"); }

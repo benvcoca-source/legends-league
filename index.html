@@ -705,8 +705,9 @@
           c.players.map(p => '<div class="row"><span>'+nm(p.name)+'</span><span class="rkx">#'+p.pre+'</span></div>').join('') + '</div>';
       }
       const list = mode==='results' ? c.players.slice().sort((a,b)=>a.res-b.res) : c.players.slice().sort((a,b)=>(a.rank==null?999:a.rank)-(b.rank==null?999:b.rank));
-      const hasPx = mode==='next';
-      return '<div class="court" style="border-top-color:'+col+'"><div class="court-t" style="color:'+col+'"><span>'+courtLabel(c.name)+'</span>'+(hasPx ? '' : '')+'</div>' + (mode==='next' ? '<div class="rg rgh'+(hasPx?'':' n2')+'"><span></span><span class="rgc">Ranking</span>'+(hasPx ? '<span class="rgr">Reservations</span>' : '')+'</div>' : '') +
+      const playN = (mode==='next' && live && live.play && live.play[String(c.name).trim()]) || 0;
+      const hasPx = mode==='next' && !playN;
+      return '<div class="court" style="border-top-color:'+col+'"><div class="court-t" style="color:'+col+'"><span>'+(playN ? 'Playing at Court #'+playN : courtLabel(c.name))+'</span>'+(hasPx ? '' : '')+'</div>' + (mode==='next' ? '<div class="rg rgh'+(hasPx?'':' n2')+'"><span></span><span class="rgc">Ranking</span>'+(hasPx ? '<span class="rgr">Reservations</span>' : '')+'</div>' : '') +
         list.map(p => mode==='results'
           ? '<div class="row"><span>'+(p.res===1?'&#128081; ':'')+nm(p.name)+'</span>'+medal(p.res)+'</div>'
           : (mode==='next'
@@ -734,7 +735,7 @@
     for(let wi = weeks.length - 1; wi >= 0; wi--){ if(weeks[wi].upcoming) weeks.splice(wi, 1); }
     s.sessions.forEach(x => { if(x.week) weeks.push({n:x.week, date:x.date, upcoming:true, sid:x.id, courts:[]}); });
     weeks.sort((a,b) => a.n - b.n);
-    live = Object.assign({}, s, cur ? {sid:cur.id, week:cur.week, date:cur.date, matchTime:cur.time, maxCourts:cur.maxCourts, confirmed:cur.confirmed, changes:cur.changes, plan:cur.plan, px:cur.px||{}, activity:cur.activity} : {sid:null, week:null, date:'', matchTime:'', maxCourts:0, confirmed:[], changes:{}, plan:null, activity:[]});
+    live = Object.assign({}, s, cur ? {sid:cur.id, week:cur.week, date:cur.date, matchTime:cur.time, maxCourts:cur.maxCourts, confirmed:cur.confirmed, changes:cur.changes, plan:cur.plan, px:cur.px||{}, play:cur.play||{}, playRaw:cur.playRaw||{}, activity:cur.activity} : {sid:null, week:null, date:'', matchTime:'', maxCourts:0, confirmed:[], changes:{}, plan:null, activity:[]});
   }
   function myName(){ try { return localStorage.getItem('ll_me') || ''; } catch(e){ return ''; } }
   function setMe(n){ try { if(n) localStorage.setItem('ll_me', n); else localStorage.removeItem('ll_me'); } catch(e){} }
@@ -1109,6 +1110,7 @@
     const px = (live && live.px) || {};
     return '<div class="card" style="margin-top:12px"><div class="lbl" style="margin-top:0">CourtX numbers &middot; Week ' + live.week + '</div>' +
       pl.map(c => '<div class="lbl">League Court ' + c.name + '</div>' + c.players.map(p => '<div class="arow"><span style="width:140px;display:inline-block">' + esc(p.name) + '</span><input class="field pxin" data-n="' + esc(p.name) + '" type="number" min="1" style="width:90px" placeholder="TBD" value="' + (px[p.name] || '') + '"></div>').join('')).join('') +
+      '<div class="lbl">Playing court (shown to players on game day only)</div>' + pl.map(c => '<div class="arow"><span style="width:140px;display:inline-block">League Court ' + esc(c.name) + '</span><input class="field playin" data-c="' + esc(c.name) + '" type="number" min="1" style="width:90px" placeholder="TBD" value="' + (((live && live.playRaw) || {})[c.name] || '') + '"></div>').join('') + '<div class="arow"><button class="btn" id="playsave">Save playing courts</button></div><div class="note">Shows "Playing at Court #N" instead of the League Court name from Thursday 00:00 until Friday 9:00 AM ET. Blank = keep the League Court name.</div>' +
       '<div class="arow"><button class="btn" id="pxsave">Save CourtX numbers</button></div><div class="note">Type the CourtX court number next to each player. Blank = TBD. Publishes to the Confirmations page for the selected session straight away.</div></div>';
   }
   function adminResultsHtml(){
@@ -1157,6 +1159,7 @@
       toast(ok + ' of ' + names.length + ' players removed.', ok !== names.length);
       rerender();
     });
+    if(g('playsave')) g('playsave').addEventListener('click', () => { const m = {}; document.querySelectorAll('.playin').forEach(i => { const v = Number(i.value); if(v > 0) m[i.getAttribute('data-c')] = v; }); run({op:'setPlay', map:m}, 'Playing courts saved.'); });
     if(g('pxsave')) g('pxsave').addEventListener('click', () => { const m = {}; document.querySelectorAll('.pxin').forEach(i => { const v = Number(i.value); if(v > 0) m[i.getAttribute('data-n')] = v; }); run({op:'setPhysical', map:m}, 'CourtX numbers saved.'); });
     g('asetmax').addEventListener('click', () => { const v = g('amax').value.trim() || '0'; run({op:'setMaxCourts', value:v}, Number(v) > 0 ? 'Max courts set to ' + v + '.' : 'Court limit removed.'); });
     g('asettime').addEventListener('click', () => run({op:'setMatchTime', value:g('atime').value.trim()}, 'Match time updated.'));
