@@ -587,25 +587,29 @@
   };
 
   /* Processed-week overlay: once the server has processed a week, its result is layered on top of the baked data so every page (standings, trends, weeks) shows it. */
+  const BAKED_N = weekLabels.length;
   (function(){
     try {
-      const lp = JSON.parse(localStorage.getItem('ll_lp') || 'null');
-      if(!lp || !lp.rows || lp.week <= weekLabels.length) return;
-      const lab = 'W' + lp.week; const prior = weekLabels.length;
-      for(let wi = weeks.length - 1; wi >= 0; wi--){ if(weeks[wi].upcoming || weeks[wi].n === lp.week) weeks.splice(wi, 1); }
-      weekLabels.push(lab);
-      const by = {}; players.forEach(p => by[p.name] = p);
-      lp.rows.forEach(r => {
-        let p = by[r.name];
-        if(!p){ p = {name:r.name, hist:new Array(prior).fill(null), status:r.status, wins:0, weeksPlayed:0, weeksEligible:0}; players.push(p); by[r.name] = p; }
-        while(p.hist.length < prior) p.hist.push(null);
-        p.hist.push(r.rank); p.status = r.status; p.weeksEligible = (p.weeksEligible || 0) + 1;
-        if(r.place){ p.weeksPlayed = (p.weeksPlayed || 0) + 1; if(r.place === 1) p.wins = (p.wins || 0) + 1; }
+      let hist = JSON.parse(localStorage.getItem('ll_lph') || 'null');
+      if(!Array.isArray(hist)){ const one = JSON.parse(localStorage.getItem('ll_lp') || 'null'); hist = one ? [one] : []; }
+      hist.slice().sort((a,b) => a.week - b.week).forEach(lp => {
+        if(!lp || !lp.rows || lp.week <= weekLabels.length) return;
+        const lab = 'W' + lp.week; const prior = weekLabels.length;
+        for(let wi = weeks.length - 1; wi >= 0; wi--){ if(weeks[wi].upcoming || weeks[wi].n === lp.week) weeks.splice(wi, 1); }
+        weekLabels.push(lab);
+        const by = {}; players.forEach(p => by[p.name] = p);
+        lp.rows.forEach(r => {
+          let p = by[r.name];
+          if(!p){ p = {name:r.name, hist:new Array(prior).fill(null), status:r.status, wins:0, weeksPlayed:0, weeksEligible:0}; players.push(p); by[r.name] = p; }
+          while(p.hist.length < prior) p.hist.push(null);
+          p.hist.push(r.rank); p.status = r.status; p.weeksEligible = (p.weeksEligible || 0) + 1;
+          if(r.place){ p.weeksPlayed = (p.weeksPlayed || 0) + 1; if(r.place === 1) p.wins = (p.wins || 0) + 1; }
+        });
+        const cs = {}; lp.rows.forEach(r => { if(r.court){ (cs[r.court] = cs[r.court] || []).push({name:r.name, pre:r.prev == null ? r.rank : r.prev, res:r.place}); } });
+        weeks.push({n:lp.week, date:lp.date, courts:Object.keys(cs).sort().map(k => ({name:k, players:cs[k].sort((a,b)=>a.res-b.res)}))});
+        participationFull.push({week:lab, count:lp.played});
+        top3ByWeekFull.push({week:lab, top3:lp.rows.slice(0,3).map(r => r.name)});
       });
-      const cs = {}; lp.rows.forEach(r => { if(r.court){ (cs[r.court] = cs[r.court] || []).push({name:r.name, pre:r.prev == null ? r.rank : r.prev, res:r.place}); } });
-      weeks.push({n:lp.week, date:lp.date, courts:Object.keys(cs).sort().map(k => ({name:k, players:cs[k].sort((a,b)=>a.res-b.res)}))});
-      participationFull.push({week:lab, count:lp.played});
-      top3ByWeekFull.push({week:lab, top3:lp.rows.slice(0,3).map(r => r.name)});
     } catch(e){}
   })();
 
@@ -724,9 +728,14 @@
   function applyState(s){
     rawState = s;
     try {
-      const lpn = s && s.lastProcessed; const cached = JSON.parse(localStorage.getItem('ll_lp') || 'null');
-      if(lpn && lpn.week > weekLabels.length){ localStorage.setItem('ll_lp', JSON.stringify(lpn)); if(sessionStorage.getItem('ll_lp_rl') !== String(lpn.week)){ sessionStorage.setItem('ll_lp_rl', String(lpn.week)); location.reload(); return; } }
-      else if(s && !lpn && cached){ localStorage.removeItem('ll_lp'); if(sessionStorage.getItem('ll_lp_rl')){ sessionStorage.removeItem('ll_lp_rl'); location.reload(); return; } }
+      const hs = (s && (s.lpHist || (s.lastProcessed ? [s.lastProcessed] : []))) || [];
+      const need = hs.filter(x => x && x.week > BAKED_N);
+      const sig = need.map(x => x.week + ':' + (x.ts || '')).join(',');
+      const cachedSig = (JSON.parse(localStorage.getItem('ll_lph') || '[]') || []).filter(x => x && x.week > BAKED_N).map(x => x.week + ':' + (x.ts || '')).join(',');
+      if(s && s.sessions && sig !== cachedSig){
+        localStorage.setItem('ll_lph', JSON.stringify(need)); localStorage.removeItem('ll_lp');
+        if(sessionStorage.getItem('ll_lp_rl') !== sig){ sessionStorage.setItem('ll_lp_rl', sig); location.reload(); return; }
+      }
     } catch(e){}
     if(!s || !s.sessions){ live = s; return; }
     let cur = null; s.sessions.forEach(x => { if(x.id === selId) cur = x; });
