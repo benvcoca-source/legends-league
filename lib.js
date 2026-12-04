@@ -29,7 +29,7 @@ function llSessions(cfg, nowIso) {
     for (k = 1; k <= 6; k++) {
       var T = llAddDays(ld, 7 * k);
       var ov = llJson(cfg["sess:" + T], {});
-      var c = { id: T, date: ov.date || T, time: ov.time || "8:00 PM", maxCourts: Number(ov.max) || 0, opensDate: llAddDays(T, -17), cancelled: !!ov.cancel, keep: ov.keep || [], px: ov.px || {}, play: ov.play || {}, ropen: ov.ropen || "20:00", mcourts: ov.courts || null, week: null };
+      var c = { id: T, date: ov.date || T, time: ov.time || "8:00 PM", maxCourts: Number(ov.max) || 0, opensDate: llAddDays(T, -17), cancelled: !!ov.cancel, keep: ov.keep || [], px: ov.px || {}, play: ov.play || {}, excuse: ov.excuse || [], ropen: ov.ropen || "20:00", mcourts: ov.courts || null, week: null };
       if (!c.cancelled) { num++; c.week = num; }
       all.push(c);
     }
@@ -136,7 +136,7 @@ function llState(rows, nowIso) {
       if (!chosen) { allIn = false; }
       rcourts.push({ name: cname, players: cpl, done: !!chosen, by: chosen ? chosen.by : "", ts: chosen ? chosen.ts : "", admin: chosen ? chosen.admin : false, places: chosen ? chosen.places : null, conflicts: conflicts });
     }
-    results.push({ id: rs.id, week: rs.week, date: rs.date, time: rs.time, open: isOpen, opensAt: rs.ropen, playing: ob.plan && !ob.plan.error ? ob.plan.playing : [], px: rs.px, courts: rcourts, allIn: rcourts.length > 0 && allIn });
+    results.push({ id: rs.id, week: rs.week, date: rs.date, time: rs.time, open: isOpen, opensAt: rs.ropen, playing: ob.plan && !ob.plan.error ? ob.plan.playing : [], px: rs.px, excuse: rs.excuse || [], courts: rcourts, allIn: rcourts.length > 0 && allIn });
   }
   var upcoming = [];
   for (i = 0; i < S.all.length; i++) { upcoming.push({ id: S.all[i].id, week: S.all[i].week, date: S.all[i].date, time: S.all[i].time, maxCourts: S.all[i].maxCourts, cancelled: S.all[i].cancelled, opensDate: S.all[i].opensDate }); }
@@ -214,6 +214,10 @@ function llHandle(rows, b, isAdmin, nowIso) {
       if (!candById(b.session)) { return fail("Unknown session"); }
       if (!Array.isArray(b.names)) { return fail("names must be a list"); }
       setOv(b.session, { keep: b.names.slice(0, 12) });
+    } else if (op === "setExcuse") {
+      if (!candById(b.session)) { return fail("Unknown session"); }
+      if (!Array.isArray(b.names)) { return fail("names must be a list"); }
+      setOv(b.session, { excuse: b.names.filter(function (x) { return st.roster.indexOf(x) >= 0; }).slice(0, 12) });
     } else if (op === "setPlay") {
       if (!candById(b.session)) { return fail("Unknown session"); }
       if (!b.map || typeof b.map !== "object") { return fail("map must be an object of league court letter to CourtX number"); }
@@ -321,9 +325,11 @@ function llProcess(ladder, week, courts, opts) {
   });
   // ---- Step 1: status pipeline and penalty waterfall
   var newS = {}; var pen = {};
+  var exc = {}; (opts.excuse || []).forEach(function (x) { exc[x] = true; });
   seq.forEach(function (nm) {
     var s = P[nm].s;
     if (played[nm]) { newS[nm] = "Active"; if (s !== "Active" && s !== "New" && s !== "Locked") { addWhy(nm, "Played, so back to Active (was " + s + ")."); } return; }
+    if (exc[nm]) { newS[nm] = s; return; }
     if (s === "Locked") { newS[nm] = "Locked"; return; }
     if (s === "New") { newS[nm] = "Active"; flags.push(nm + " was New and did not play. Treated as Active with no miss, please confirm."); return; }
     if (s === "Active") { newS[nm] = "Grace"; addWhy(nm, "Missed: Active to Grace, rank held."); }
@@ -400,7 +406,7 @@ function llSummary(lad, out, courts, pr, ts) {
 
 function llRunProcess(lad, rr, ts) {
   var pcourts = rr.courts.map(function (c) { return { name: c.name, players: c.players, places: c.places }; });
-  var out2 = llProcess(JSON.parse(JSON.stringify(lad)), rr.week, pcourts, { date: rr.date });
+  var out2 = llProcess(JSON.parse(JSON.stringify(lad)), rr.week, pcourts, { date: rr.date, excuse: rr.excuse || [] });
   var summ = llSummary(lad, out2, pcourts, rr, ts);
   var rowsAdd = [[ts, "", "ladder_prev:" + lad.lw, "config", JSON.stringify(lad)], [ts, "", "ladder", "config", JSON.stringify(out2.ladder)], [ts, "", "lastProcessed", "config", JSON.stringify(summ)]];
   return { summ: summ, flags: out2.flags, rows: rowsAdd };
