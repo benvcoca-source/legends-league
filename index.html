@@ -519,6 +519,7 @@
 .yr-phone .card .grid b{font-size:calc(24px*var(--u,1));font-weight:900;display:block}.yr-phone .card .grid small{font-size:calc(11px*var(--u,1));opacity:.85}
 .yr-phone .savebtn{margin-top:calc(10px*var(--u,1));position:relative;z-index:6;background:#0b1400;color:#d6ff3f!important;border:0;border-radius:calc(12px*var(--u,1));padding:calc(11px*var(--u,1)) calc(14px*var(--u,1));font-weight:800;font-size:calc(14px*var(--u,1));cursor:pointer;width:100%}
 .yr-phone .g2 .savebtn{color:#d6ff3f!important}
+.yr-phone.wide .slide>div{padding-left:15%;padding-right:15%}
 .yr-nav{display:flex;gap:8px;justify-content:center}
 .yr-nav button{background:var(--card,#1b1e2b);color:inherit;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
 .yr-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 18px;border-radius:16px;background:linear-gradient(120deg,#7a3cff,#ff3d7f);color:#fff;text-decoration:none;font-weight:800}
@@ -1787,8 +1788,12 @@
     const ph = document.getElementById('yrph'); if(!ph) return; const wrap = ph.parentNode;
     const availW = Math.max(280, wrap.clientWidth || window.innerWidth); const top = ph.getBoundingClientRect().top;
     const availH = Math.max(460, window.innerHeight - Math.max(0, top) - 64);
-    const h = Math.min(availH, 940); const w = Math.min(availW, h / 1.85); const hh = Math.min(h, w * 2.05);
-    ph.style.width = w + 'px'; ph.style.height = hh + 'px'; ph.style.setProperty('--u', Math.max(.7, Math.min(w / 400, hh / 760, 1.55)).toFixed(3));
+    const wide = availW >= 900 && window.innerWidth >= 900;
+    let w, hh, u;
+    if(wide){ hh = Math.min(availH, 800); w = Math.min(availW, 1000, hh * 1.45); u = Math.max(.75, Math.min(hh / 720, 1.4)); }
+    else { const h = Math.min(availH, 940); w = Math.min(availW, h / 1.85); hh = Math.min(h, w * 2.05); u = Math.max(.7, Math.min(w / 400, hh / 760, 1.55)); }
+    ph.classList.toggle('wide', wide);
+    ph.style.width = w + 'px'; ph.style.height = hh + 'px'; ph.style.setProperty('--u', u.toFixed(3));
   }
   function viewReview(prev){
     if(!yrUnlocked() && !prev) return '<h2 class="sec" style="margin-top:0">2026 Year in Review</h2><div class="card" style="max-width:460px"><p class="muted">Your 2026 recap is coming <b>Friday, December 18</b>. Come back then for the stats, the highlights and your personal card.</p></div>';
@@ -1807,6 +1812,7 @@
     sv.addEventListener('click', e => { e.stopPropagation(); if(cd) yrSaveImage(cd); });
     document.getElementById('yrtl').addEventListener('click', () => go(i - 1)); document.getElementById('yrtr').addEventListener('click', () => go(i + 1));
     document.getElementById('yrnx').addEventListener('click', () => go(i + 1)); document.getElementById('yrpv').addEventListener('click', () => go(i - 1)); document.getElementById('yrrp').addEventListener('click', () => go(0));
+    window.__yrGo = go; window.__yrI = () => i; if(!window.__yrKey){ window.__yrKey = true; document.addEventListener('keydown', e => { if(currentView() !== 'review' || !window.__yrGo) return; if(/^(INPUT|SELECT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; if(e.key === 'ArrowRight') window.__yrGo(window.__yrI() + 1); else if(e.key === 'ArrowLeft') window.__yrGo(window.__yrI() - 1); }); }
     yrSize(); if(!window.__yrRz){ window.__yrRz = true; window.addEventListener('resize', yrSize); }
     go(0);
   }
