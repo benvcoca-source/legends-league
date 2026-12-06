@@ -1113,6 +1113,13 @@
     ov.querySelector('#pclose').addEventListener('click', () => ov.remove());
     if(applyId) ov.querySelector('#papply').addEventListener('click', async () => { const r = await adminCall({op:'applyProcess', session:applyId}); toast(r.ok ? 'Published.' : (r.error || 'Failed'), !r.ok); ov.remove(); });
   }
+  /* Repaint the admin page after a background refresh without losing what the admin is typing in the CourtX boxes. */
+  function repaintAdminKeep(){
+    const kept = {};
+    document.querySelectorAll('.pxin,.playin').forEach(i => { if(i.value !== i.defaultValue) kept[(i.classList.contains('pxin') ? 'n:' : 'c:') + (i.dataset.n || i.dataset.c)] = i.value; });
+    paint(viewAdmin()); bindAdmin();
+    document.querySelectorAll('.pxin,.playin').forEach(i => { const k = (i.classList.contains('pxin') ? 'n:' : 'c:') + (i.dataset.n || i.dataset.c); if(k in kept) i.value = kept[k]; });
+  }
   function adminPxHtml(){
     const pl = (live && live.plan && live.plan.courts) || [];
     if(!pl.length) return '';
@@ -1169,7 +1176,7 @@
       rerender();
     });
     if(g('playsave')) g('playsave').addEventListener('click', () => { const m = {}; document.querySelectorAll('.playin').forEach(i => { const v = Number(i.value); if(v > 0) m[i.getAttribute('data-c')] = v; }); run({op:'setPlay', map:m}, 'Playing courts saved.'); });
-    if(g('pxsave')) g('pxsave').addEventListener('click', () => { const m = {}; document.querySelectorAll('.pxin').forEach(i => { const v = Number(i.value); if(v > 0) m[i.getAttribute('data-n')] = v; }); run({op:'setPhysical', map:m}, 'CourtX numbers saved.'); });
+    if(g('pxsave')) g('pxsave').addEventListener('click', () => { const m = {}; document.querySelectorAll('.pxin').forEach(i => { const v = Number(i.value); if(v > 0) m[i.getAttribute('data-n')] = v; }); if(!Object.keys(m).length && live && live.px && Object.keys(live.px).length && !confirm('Every box is empty. This will clear all saved CourtX numbers for this session. Continue?')) return; run({op:'setPhysical', map:m}, 'CourtX numbers saved.'); });
     g('asetmax').addEventListener('click', () => { const v = g('amax').value.trim() || '0'; run({op:'setMaxCourts', value:v}, Number(v) > 0 ? 'Max courts set to ' + v + '.' : 'Court limit removed.'); });
     g('asettime').addEventListener('click', () => run({op:'setMatchTime', value:g('atime').value.trim()}, 'Match time updated.'));
     g('arostrmbtn').addEventListener('click', async () => {
@@ -1645,7 +1652,7 @@
     else if(v === 'trends'){ html = viewTrends(); after = bindTrends; }
     else if(v === 'rules'){ html = viewRules(); }
     else if(v === 'tournament'){ html = viewTournament(); }
-    else if(v === 'admin'){ html = viewAdmin(); after = function(){ bindAdmin(); if(adminKey()) loadState().then(function(){ if(currentView()==='admin'){ paint(viewAdmin()); bindAdmin(); } }); }; }
+    else if(v === 'admin'){ html = viewAdmin(); after = function(){ bindAdmin(); if(adminKey()) loadState().then(function(){ if(currentView()==='admin'){ repaintAdminKeep(); } }); }; }
     else if(v === 'record'){ html = viewRecord(); after = function(){ bindRecord(); if(Date.now() - lastLoad > 4000) loadState().then(function(){ if(rec.step !== 'enter') repaintRecord(); updateChrome(); }); }; }
     else if(v === 'confirm'){ html = viewConfirm(); after = function(){ bindWeek(); if(Date.now() - lastLoad > 4000) loadState().then(refreshWeek); }; }
     else { html = viewResults(); after = function(){ if(Date.now() - lastLoad > 4000) loadState().then(function(){ if(currentView() === 'results'){ paint(viewResults()); updateChrome(); } }); }; }
@@ -1679,7 +1686,7 @@
   loadPhotos();
   window.addEventListener('hashchange', route);
   setInterval(function(){ if(currentView()==='confirm' && !document.querySelector('.ov') && !document.hidden){ loadState().then(refreshWeek); } if(currentView()==='record' && rec.step !== 'enter' && !document.querySelector('.ov') && !document.hidden){ loadState().then(repaintRecord); } }, 20000);
-  loadState().then(function(){ if(currentView()==='record') repaintRecord(); if(currentView()==='weeks') route(); if(currentView()==='confirm') refreshWeek(); if(currentView()==='admin' && adminKey()){ paint(viewAdmin()); bindAdmin(); } updateChrome(); });
+  loadState().then(function(){ if(currentView()==='record') repaintRecord(); if(currentView()==='weeks') route(); if(currentView()==='confirm') refreshWeek(); if(currentView()==='admin' && adminKey()){ repaintAdminKeep(); } updateChrome(); });
   document.getElementById('foot').textContent = 'Legends League · Oakville Padel Organization · Standings through Week ' + lastWeekNo;
   route();
 })();
