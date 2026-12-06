@@ -90,6 +90,10 @@
   @keyframes recblink{0%,100%{opacity:1}50%{opacity:.25}}
   #navrec{color:#fff!important;background:#D8322B;border-radius:6px;border-bottom-color:transparent!important;font-weight:600;box-shadow:0 0 0 0 rgba(216,50,43,.7);animation:recpulse 1.6s infinite}
   #navrec.on{background:#D8322B;color:#fff!important;border-bottom-color:transparent}
+  #navreview{color:#fff!important;background:linear-gradient(90deg,#1f9d55,#D8322B);border-radius:6px;border-bottom-color:transparent!important;font-weight:600;animation:recpulse 1.6s infinite}
+  #navreview.on{color:#fff!important;border-bottom-color:transparent}
+  #navreview b{font-style:normal;margin:0 5px;animation:recblink 1.2s infinite}
+  .yr-ic{display:inline-block;animation:recblink 1.6s infinite}
   #navrec b{font-style:normal;color:#fff;animation:recblink 1s infinite;margin:0 4px}
   @keyframes recpulse{0%{box-shadow:0 0 0 0 rgba(216,50,43,.7)}70%{box-shadow:0 0 0 9px rgba(216,50,43,0)}100%{box-shadow:0 0 0 0 rgba(216,50,43,0)}}
   .nextbar.recbar{border-color:#D8322B;background:rgba(216,50,43,.12)}
@@ -120,7 +124,7 @@
   .ccmoves div{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
   .ccmoves div span{font-family:'IBM Plex Mono',monospace;color:var(--mute)}
   .ccmoves.up h4{color:#7fd9ad}.ccmoves.dn h4{color:#ff8d73}
-  @media (prefers-reduced-motion:reduce){.ccconf,.cctro,#navrec,#navrec b,.nextbar.recbar .pc{animation:none}}
+  @media (prefers-reduced-motion:reduce){.ccconf,.cctro,#navrec,#navrec b,#navreview,#navreview b,.yr-ic,.nextbar.recbar .pc{animation:none}}
   .ordr{margin:4px 0 12px}.ordr div{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:14px;font-weight:600}
   .rsum{display:flex;gap:10px;align-items:center;padding:7px 0;font-size:14px}
   .rg{display:grid;grid-template-columns:minmax(0,1fr) 46px 92px;gap:6px;align-items:center}
@@ -540,7 +544,7 @@
     <a href="#/standings" data-v="standings">Standings</a>
     <a href="#/trends" data-v="trends">Trends</a>
     <a href="#/weeks" data-v="weeks">Weeks</a>
-    <a href="#/review" data-v="review" id="navreview" style="display:none">2026 Review</a>
+    <a href="#/review" data-v="review" id="navreview" style="display:none"><b>&#127876;</b>2026 Year in Review<b>&#127873;</b></a>
     <a href="#/rules" data-v="rules">Rules</a>
     <a href="#/tournament" data-v="tournament">Tournament<span class="soon">SOON</span></a>
   </nav>
@@ -1110,7 +1114,6 @@
     const wi = weekInfo();
     const roster = (live && live.roster) ? live.roster.slice().sort((a,b)=>a.localeCompare(b)) : [];
     return '<h2 class="sec" style="margin-top:0">Admin</h2>' +
-      '<div class="card" style="margin-bottom:14px"><b>2026 Year in Review</b> <span class="muted" style="font-size:13px">&mdash; public from Dec 18. </span><a class="btn" href="#/review/preview" style="display:inline-block;margin-left:8px;text-decoration:none">Preview now</a></div>' +
       '<div class="card"><div class="lbl" style="margin-top:0">Session</div><div class="arow"><select class="field" id="asess" style="width:340px">' + ups.map(u => '<option value="' + u.id + '"' + (u.id === adminSid ? ' selected' : '') + '>' + (u.cancelled ? 'Cancelled' : 'Week ' + u.week) + ' &middot; ' + fmtDay(u.date) + ' ' + esc(u.time) + (openIds.indexOf(u.id) >= 0 ? ' (open)' : u.cancelled ? '' : ' (opens ' + fmtDay(u.opensDate) + ' 9:00 AM ET)') + '</option>').join('') + '</select></div>' +
       '<div class="arow"><input class="field" id="amdate" style="width:150px" placeholder="YYYY-MM-DD" value="' + (au ? au.date : '') + '"><input class="field" id="amtime" style="width:110px" placeholder="8:00 PM" value="' + esc(au ? au.time : '') + '"><button class="btn alt" id="amove">Move this session</button>' + (au && au.cancelled ? '<button class="btn" id="areinst">Reinstate session</button>' : '<button class="btn warn" id="acancelsess">Cancel this session</button>') + '</div>' +
       '<div class="note">Sessions open automatically every Monday at 9:00 AM ET, 17 days ahead of the Thursday game at 8:00 PM, so up to three sessions can be open at once. Moving changes the date or time and keeps the confirmations. Cancelling hides a session and renumbers the weeks after it.</div></div>' +
@@ -1284,7 +1287,7 @@
   function paint(html){
     const k = html.indexOf('<!--/H-->'); let hh = '', body = html;
     if(k >= 0){ hh = html.slice(0, k + 9).replace('<!--H-->', '').replace('<!--/H-->', ''); body = html.slice(k + 9); }
-    if(currentView() === 'results' && yrUnlocked()) body = '<a class="yr-banner" href="#/review"><div>Your 2026 Year in Review is here<span>Stats, highlights and your personal card</span></div><b>Watch now</b></a>' + body;
+    if(currentView() === 'results' && yrUnlocked()) body = '<a class="yr-banner" href="#/review"><div>&#127876; Your 2026 Year in Review is here &#127873;<span>Stats, highlights and your personal card &mdash; open until Jan 1</span></div><b>Watch now</b></a>' + body;
     app.innerHTML = hh + '<div class="wrap body-wrap">' + body + '</div>';
   }
   /* =========================================================
@@ -1713,9 +1716,10 @@
      Everything derives from players[] / weeks[] / log, so it refreshes with every processed week.
      Featured: the first 33 ladder spots (Penalty status included; Locked/long-gone players beyond #33 left out) plus Asdaq.
      ========================================================= */
-  const YR_DATE = '2026-12-18';
-  let yrTimer = null;
-  function yrUnlocked(){ try { const iso = (rawState && rawState.serverTime) || new Date().toISOString(); return new Date(iso).toLocaleDateString('en-CA', {timeZone:'America/Toronto'}) >= YR_DATE; } catch(e){ return false; } }
+    let yrTimer = null;
+  const YR_START = '2026-12-18 09:00', YR_END = '2027-01-01 07:00'; /* ET window: Dec 18 2026 9:00 AM -> Jan 1 2027 7:00 AM */
+  function yrEtNow(){ try { const d = new Date((rawState && rawState.serverTime) || Date.now()); const o = {}; new Intl.DateTimeFormat('en-CA', {timeZone:'America/Toronto', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false}).formatToParts(d).forEach(p => { o[p.type] = p.value; }); return o.year + '-' + o.month + '-' + o.day + ' ' + (o.hour === '24' ? '00' : o.hour) + ':' + o.minute; } catch(e){ return ''; } }
+  function yrUnlocked(){ const s = yrEtNow(); return !!s && s >= YR_START && s < YR_END; }
   function yrElig(p){ return (p.rank != null && p.rank <= 33) || p.name === 'Asdaq'; } /* first 33 ladder spots (Penalty players included) + Asdaq */
   function yrStats(){
     const S = {wins:{}, played:{}, streak:{}, r1:{}, climb:[]};
@@ -1798,8 +1802,8 @@
     ph.style.width = w + 'px'; ph.style.height = hh + 'px'; ph.style.setProperty('--u', u.toFixed(3));
   }
   function viewReview(prev){
-    if(!yrUnlocked() && !prev) return '<h2 class="sec" style="margin-top:0">2026 Year in Review</h2><div class="card" style="max-width:460px"><p class="muted">Your 2026 recap is coming <b>Friday, December 18</b>. Come back then for the stats, the highlights and your personal card.</p></div>';
-    return '<div class="yr-wrap"><div class="yr-phone" id="yrph"><div class="bars" id="yrbars"></div><div class="tap l" id="yrtl"></div><div class="tap r" id="yrtr"></div><div id="yrslides"></div></div><div class="yr-nav"><button id="yrpv">&larr; Back</button><button id="yrrp">Replay</button><button id="yrnx">Next &rarr;</button></div></div>';
+    if(!yrUnlocked() && !prev) return '<h2 class="sec" style="margin-top:0">&#127876; 2026 Year in Review &#127873;</h2><div class="card" style="max-width:460px"><p class="muted">' + (yrEtNow() < YR_START ? 'Your 2026 recap opens <b>Friday, December 18 at 9:00 AM ET</b>. Come back then for the stats, the highlights and your personal card.' : 'The 2026 Year in Review wrapped up on January 1. Thank you for an amazing year &mdash; see you on court in 2027!') + '</p></div>';
+    return '<div class="yr-wrap"><h2 class="sec yr-title" style="margin:0 0 4px;text-align:center"><span class="yr-ic">&#127876;</span> 2026 Year in Review <span class="yr-ic">&#127873;</span></h2><div class="yr-phone" id="yrph"><div class="bars" id="yrbars"></div><div class="tap l" id="yrtl"></div><div class="tap r" id="yrtr"></div><div id="yrslides"></div></div><div class="yr-nav"><button id="yrpv">&larr; Back</button><button id="yrrp">Replay</button><button id="yrnx">Next &rarr;</button></div></div>';
   }
   function bindReview(prev){
     if(!yrUnlocked() && !prev) return;
