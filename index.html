@@ -465,6 +465,66 @@
   .crow.wait .pos{color:var(--clay)}
   .wdiv{font-family:var(--fm);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--clay);padding:12px 2px 8px;border-top:1px dashed rgba(232,137,90,.5);margin-top:10px}
   .tag.wl{background:rgba(232,137,90,.15);color:var(--clay);border:1px solid var(--clay)}
+.yr-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+.yr-phone{position:relative;width:min(400px,100%);height:min(780px,calc(100vh - 150px));min-height:560px;border-radius:30px;overflow:hidden;background:#111;box-shadow:0 30px 80px rgba(0,0,0,.5);cursor:pointer;user-select:none;-webkit-user-select:none;color:#fff;font-family:inherit}
+.yr-phone .bars{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:4px;z-index:5}
+.yr-phone .bars i{flex:1;height:3px;background:rgba(255,255,255,.28);border-radius:2px;overflow:hidden}
+.yr-phone .bars i b{display:block;height:100%;width:0;background:#fff}
+.yr-phone .bars i.done b{width:100%}
+.yr-phone .bars i.on b{animation:yrfill 7s linear forwards}
+.yr-phone .bars.paused i.on b{animation-play-state:paused}
+@keyframes yrfill{to{width:100%}}
+.yr-phone .slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .4s}
+.yr-phone .slide.show{opacity:1;pointer-events:auto}
+.yr-phone .slide>div{height:100%;width:100%;padding:64px 26px 30px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.yr-phone .kick{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;opacity:.8;margin-bottom:14px}
+.yr-phone .big{font-size:72px;line-height:.95;font-weight:900;letter-spacing:-.04em}
+.yr-phone .huge{font-size:100px;line-height:.9;font-weight:900;letter-spacing:-.05em}
+.yr-phone .h{font-size:32px;line-height:1.05;font-weight:900;letter-spacing:-.02em}
+.yr-phone .sub{font-size:15px;opacity:.9;margin-top:14px;line-height:1.4}
+.yr-phone .show .pop{animation:yrpop .7s cubic-bezier(.2,1.4,.4,1) both}
+.yr-phone .show .rise{animation:yrrise .6s ease both}
+.yr-phone .d1{animation-delay:.15s!important}.yr-phone .d2{animation-delay:.3s!important}.yr-phone .d3{animation-delay:.45s!important}.yr-phone .d4{animation-delay:.6s!important}.yr-phone .d5{animation-delay:.75s!important}
+@keyframes yrpop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes yrrise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.yr-phone .g1{background:radial-gradient(120% 80% at 20% 0,#7a3cff,transparent 60%),linear-gradient(160deg,#10002b,#240046 60%,#0a0014)}
+.yr-phone .g2{background:linear-gradient(160deg,#d6ff3f,#7bd90f)}.yr-phone .g2 *{color:#0b1400}
+.yr-phone .g3{background:radial-gradient(100% 70% at 80% 0,#ff3d7f,transparent 60%),linear-gradient(160deg,#1a0010,#4a001f)}
+.yr-phone .g4{background:linear-gradient(160deg,#00c2ff,#0057ff)}
+.yr-phone .g5{background:linear-gradient(160deg,#ffb100,#ff5a00)}
+.yr-phone .g6{background:radial-gradient(100% 70% at 20% 100%,#00ffa3,transparent 60%),linear-gradient(160deg,#001a14,#00382c)}
+.yr-phone .g7{background:linear-gradient(160deg,#2b2d42,#0b0c14)}
+.yr-phone .g8{background:radial-gradient(120% 80% at 50% 0,#ffd23f,transparent 55%),linear-gradient(160deg,#2a0a4a,#10002b)}
+.yr-phone .row{display:flex;align-items:center;gap:12px;margin-top:12px;font-weight:800;font-size:19px}
+.yr-phone .row .bar{height:26px;border-radius:13px;background:rgba(255,255,255,.95);min-width:8px;transform-origin:left;animation:yrgrow 1s ease both}
+.yr-phone .row span.n{width:104px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.yr-phone .row span.v{font-size:14px;opacity:.9}
+@keyframes yrgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.yr-phone .pod{display:flex;align-items:flex-end;gap:8px;height:220px;margin-top:26px}
+.yr-phone .pod div{flex:1;border-radius:14px 14px 0 0;padding-top:10px;font-weight:900;text-align:center;background:rgba(255,255,255,.95);color:#10002b;font-size:15px}
+.yr-phone .pod small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.yr-phone .pod .p1{height:100%;background:#ffd23f}.yr-phone .pod .p2{height:72%}.yr-phone .pod .p3{height:54%}
+.yr-phone .chart{margin-top:22px;height:150px;display:flex;align-items:flex-end;gap:3px}
+.yr-phone .chart i{flex:1;background:#fff;border-radius:3px 3px 0 0;animation:yrrise .7s ease both}
+.yr-phone .chart i.c3{background:#d6ff3f}
+.yr-phone .pill{display:inline-block;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.18);font-size:12px;font-weight:700;margin:4px 4px 0 0}
+.yr-phone .tap{position:absolute;top:0;bottom:0;z-index:4}.yr-phone .tap.l{left:0;width:35%}.yr-phone .tap.r{right:0;width:65%}
+.yr-phone select{font-size:16px;padding:12px;border-radius:12px;border:0;width:100%;margin-top:16px;font-weight:700;background:#fff;color:#10002b;position:relative;z-index:6}
+.yr-phone .card{margin-top:14px;border-radius:22px;padding:18px;background:linear-gradient(150deg,#7a3cff,#ff3d7f);box-shadow:0 12px 40px rgba(0,0,0,.4);color:#fff}
+.yr-phone .card *{color:#fff}
+.yr-phone .card .t{font-size:11px;letter-spacing:.16em;font-weight:800;opacity:.85}
+.yr-phone .card .nm{font-size:32px;font-weight:900;letter-spacing:-.02em;margin:4px 0}
+.yr-phone .card .ti{display:inline-block;background:#d6ff3f;color:#10002b!important;font-weight:900;font-size:13px;padding:5px 11px;border-radius:99px}
+.yr-phone .card .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.yr-phone .card .grid div{background:rgba(0,0,0,.22);border-radius:14px;padding:9px}
+.yr-phone .card .grid b{font-size:24px;font-weight:900;display:block}.yr-phone .card .grid small{font-size:11px;opacity:.85}
+.yr-phone .savebtn{margin-top:10px;position:relative;z-index:6;background:#0b1400;color:#d6ff3f!important;border:0;border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;cursor:pointer;width:100%}
+.yr-phone .g2 .savebtn{color:#d6ff3f!important}
+.yr-nav{display:flex;gap:8px;justify-content:center}
+.yr-nav button{background:var(--card,#1b1e2b);color:inherit;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+.yr-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 18px;border-radius:16px;background:linear-gradient(120deg,#7a3cff,#ff3d7f);color:#fff;text-decoration:none;font-weight:800}
+.yr-banner span{font-size:13px;font-weight:600;opacity:.9;display:block}
+.yr-banner b{background:#d6ff3f;color:#10002b;border-radius:99px;padding:8px 14px;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -477,6 +537,7 @@
     <a href="#/standings" data-v="standings">Standings</a>
     <a href="#/trends" data-v="trends">Trends</a>
     <a href="#/weeks" data-v="weeks">Weeks</a>
+    <a href="#/review" data-v="review" id="navreview" style="display:none">2026 Review</a>
     <a href="#/rules" data-v="rules">Rules</a>
     <a href="#/tournament" data-v="tournament">Tournament<span class="soon">SOON</span></a>
   </nav>
@@ -1046,6 +1107,7 @@
     const wi = weekInfo();
     const roster = (live && live.roster) ? live.roster.slice().sort((a,b)=>a.localeCompare(b)) : [];
     return '<h2 class="sec" style="margin-top:0">Admin</h2>' +
+      '<div class="card" style="margin-bottom:14px"><b>2026 Year in Review</b> <span class="muted" style="font-size:13px">&mdash; public from Dec 18. </span><a class="btn" href="#/review/preview" style="display:inline-block;margin-left:8px;text-decoration:none">Preview now</a></div>' +
       '<div class="card"><div class="lbl" style="margin-top:0">Session</div><div class="arow"><select class="field" id="asess" style="width:340px">' + ups.map(u => '<option value="' + u.id + '"' + (u.id === adminSid ? ' selected' : '') + '>' + (u.cancelled ? 'Cancelled' : 'Week ' + u.week) + ' &middot; ' + fmtDay(u.date) + ' ' + esc(u.time) + (openIds.indexOf(u.id) >= 0 ? ' (open)' : u.cancelled ? '' : ' (opens ' + fmtDay(u.opensDate) + ' 9:00 AM ET)') + '</option>').join('') + '</select></div>' +
       '<div class="arow"><input class="field" id="amdate" style="width:150px" placeholder="YYYY-MM-DD" value="' + (au ? au.date : '') + '"><input class="field" id="amtime" style="width:110px" placeholder="8:00 PM" value="' + esc(au ? au.time : '') + '"><button class="btn alt" id="amove">Move this session</button>' + (au && au.cancelled ? '<button class="btn" id="areinst">Reinstate session</button>' : '<button class="btn warn" id="acancelsess">Cancel this session</button>') + '</div>' +
       '<div class="note">Sessions open automatically every Monday at 9:00 AM ET, 17 days ahead of the Thursday game at 8:00 PM, so up to three sessions can be open at once. Moving changes the date or time and keeps the confirmations. Cancelling hides a session and renumbers the weeks after it.</div></div>' +
@@ -1219,6 +1281,7 @@
   function paint(html){
     const k = html.indexOf('<!--/H-->'); let hh = '', body = html;
     if(k >= 0){ hh = html.slice(0, k + 9).replace('<!--H-->', '').replace('<!--/H-->', ''); body = html.slice(k + 9); }
+    if(currentView() === 'results' && yrUnlocked()) body = '<a class="yr-banner" href="#/review"><div>Your 2026 Year in Review is here<span>Stats, highlights and your personal card</span></div><b>Watch now</b></a>' + body;
     app.innerHTML = hh + '<div class="wrap body-wrap">' + body + '</div>';
   }
   /* =========================================================
@@ -1642,7 +1705,106 @@
      ROUTER
      ========================================================= */
   const app = document.getElementById('app');
+  /* =========================================================
+     2026 YEAR IN REVIEW  (visible from Dec 18, 2026 ET; preview any time at #/review/preview)
+     Everything derives from players[] / weeks[] / log, so it refreshes with every processed week.
+     Only active players are featured (Inactive/Penalty/Locked are left out); Asdaq is the one exception (on leave).
+     ========================================================= */
+  const YR_DATE = '2026-12-18';
+  let yrTimer = null;
+  function yrUnlocked(){ try { const iso = (rawState && rawState.serverTime) || new Date().toISOString(); return new Date(iso).toLocaleDateString('en-CA', {timeZone:'America/Toronto'}) >= YR_DATE; } catch(e){ return false; } }
+  function yrElig(p){ return (p.status !== 'Locked' && p.status !== 'Penalty') || p.name === 'Asdaq'; }
+  function yrStats(){
+    const S = {wins:{}, played:{}, streak:{}, r1:{}, climb:[]};
+    const ok = new Set(players.filter(yrElig).map(p => p.name));
+    let sessions = 0; const all = new Set();
+    Object.keys(log).forEach(n => {
+      let cur = 0, best = 0;
+      log[n].slice().sort((a,b) => a.n - b.n).forEach(e => {
+        if(typeof e.res !== 'number' || e.void) return;
+        sessions++; all.add(n);
+        S.played[n] = (S.played[n] || 0) + 1;
+        if(e.res === 1){ S.wins[n] = (S.wins[n] || 0) + 1; cur++; best = Math.max(best, cur); } else cur = 0;
+      });
+      S.streak[n] = best;
+    });
+    players.forEach(p => { p.hist.forEach(v => { if(v === 1) S.r1[p.name] = (S.r1[p.name] || 0) + 1; }); const h = p.hist.filter(v => v != null); if(h.length > 1) S.climb.push([p.name, h[0] - h[h.length-1], h[0], h[h.length-1]]); });
+    S.ok = ok; S.sessions = sessions; S.nPlayers = all.size; S.weeks = playedWeeks.length;
+    S.part = playedWeeks.map(w => w.courts.reduce((a,c) => a + (c.void ? 0 : c.players.filter(pl => typeof pl.res === 'number').length), 0));
+    S.top = (o, k) => Object.entries(o).filter(e => ok.has(e[0]) && e[1] > 0).sort((a,b) => b[1] - a[1]).slice(0, k);
+    return S;
+  }
+  function yrTitle(n, S){
+    const p = byName[n]; const h = p.hist.filter(v => v != null); const f = h[0], l = h[h.length-1], b = Math.min.apply(null, h);
+    const w = S.wins[n] || 0, pl = S.played[n] || 0, r = S.r1[n] || 0;
+    if(r >= 3) return 'The Champion'; if(f - l >= 12) return 'The Climber'; if(w >= 5) return 'The Closer'; if(pl >= 15) return 'Mr. Reliable'; if(b <= 5) return 'Top Shelf'; if(w >= 2) return 'The Contender'; return 'The Grinder';
+  }
+  function yrCardData(n, S){
+    const p = byName[n]; const h = p.hist.filter(v => v != null);
+    return {n:n, f:h[0], l:h[h.length-1], b:Math.min.apply(null, h), w:S.wins[n] || 0, pl:S.played[n] || 0, ti:yrTitle(n, S), hist:p.hist};
+  }
+  function yrCardHtml(c){
+    const mx = Math.max.apply(null, c.hist.filter(v => v != null)); const N = c.hist.length;
+    const pts = c.hist.map((v,i) => v ? [(i * 300 / Math.max(1, N-1)).toFixed(1), ((v-1) / Math.max(1, mx) * 52 + 4).toFixed(1)].join(',') : '').filter(Boolean).join(' ');
+    return '<div class="card rise"><div class="t">LEGENDS LEAGUE &middot; 2026</div><div class="nm">' + esc(c.n) + '</div><span class="ti">' + c.ti + '</span><div class="grid"><div><b>#' + c.l + '</b><small>current rank (started #' + c.f + ')</small></div><div><b>#' + c.b + '</b><small>career-best rank</small></div><div><b>' + c.w + '</b><small>court wins</small></div><div><b>' + c.pl + '</b><small>sessions played</small></div></div><svg viewBox="0 0 300 60" style="width:100%;margin-top:10px"><polyline fill="none" stroke="#d6ff3f" stroke-width="3" stroke-linejoin="round" points="' + pts + '"/></svg><div style="font-size:11px;opacity:.85">Rank over the season (higher line = better)</div></div>';
+  }
+  function yrSaveImage(c){
+    const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; const x = cv.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 1080, 1350); g.addColorStop(0, '#7a3cff'); g.addColorStop(1, '#ff3d7f'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+    x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = '800 34px Arial'; x.fillText('LEGENDS LEAGUE  ·  2026 YEAR IN REVIEW', 70, 110);
+    let fs = 150; x.font = '900 ' + fs + 'px Arial'; while(x.measureText(c.n).width > 940 && fs > 60){ fs -= 6; x.font = '900 ' + fs + 'px Arial'; } x.fillText(c.n, 70, 300);
+    x.fillStyle = '#d6ff3f'; const tw = (x.font = '900 46px Arial', x.measureText(c.ti).width); x.beginPath(); x.roundRect ? x.roundRect(70, 340, tw + 60, 84, 42) : x.rect(70, 340, tw + 60, 84); x.fill(); x.fillStyle = '#10002b'; x.fillText(c.ti, 100, 400);
+    const items = [['#' + c.l, 'current rank (started #' + c.f + ')'], ['#' + c.b, 'career-best rank'], [String(c.w), 'court wins'], [String(c.pl), 'sessions played']];
+    items.forEach((it, i) => { const bx = 70 + (i % 2) * 490, by = 480 + Math.floor(i / 2) * 270; x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(bx, by, 450, 240); x.fillStyle = '#fff'; x.font = '900 120px Arial'; x.fillText(it[0], bx + 30, by + 130); x.font = '600 32px Arial'; x.fillText(it[1], bx + 30, by + 195); });
+    const hh = c.hist; const mx = Math.max.apply(null, hh.filter(v => v != null)); x.strokeStyle = '#d6ff3f'; x.lineWidth = 8; x.lineJoin = 'round'; x.beginPath(); let st = false;
+    hh.forEach((v, i) => { if(!v) return; const px = 70 + i * 940 / Math.max(1, hh.length - 1), py = 1040 + (v - 1) / Math.max(1, mx) * 150; if(!st){ x.moveTo(px, py); st = true; } else x.lineTo(px, py); }); x.stroke();
+    x.fillStyle = '#fff'; x.font = '600 30px Arial'; x.fillText('Rank over the season', 70, 1260); x.font = '800 34px Arial'; x.fillText('Oakville Padel Organization', 70, 1310);
+    const a = document.createElement('a'); a.download = 'legends-league-2026-' + c.n.replace(/\s+/g, '-').toLowerCase() + '.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+  }
+  function yrSlides(S){
+    const bars = (arr, mx) => arr.map((a, i) => '<div class="row rise d' + (i+1) + '"><span class="n">' + esc(a[0]) + '</span><div class="bar" style="width:' + Math.max(8, a[1] / mx * 140) + 'px;animation-delay:' + (.3 + i * .12) + 's"></div><span class="v">' + (a[2] || a[1]) + '</span></div>').join('');
+    const out = [];
+    out.push('<div class="g1"><div class="kick rise">Oakville Padel Organization</div><div class="big pop d1">2026<br>Legends<br>League</div><div class="sub rise d3">Your year on court. Tap to begin.</div></div>');
+    out.push('<div class="g2"><div class="kick rise">The year in numbers</div><div class="huge pop d1">' + S.weeks + '</div><div class="h rise d2">weeks of padel</div><div class="row rise d3" style="font-size:44px;font-weight:900">' + S.nPlayers + ' <span style="font-size:16px;font-weight:700">players took the court</span></div><div class="row rise d4" style="font-size:44px;font-weight:900">' + S.sessions + ' <span style="font-size:16px;font-weight:700">player-sessions played</span></div></div>');
+    const pmax = Math.max.apply(null, S.part.concat([1])); const cmin = Math.round(Math.min.apply(null, S.part.filter(v => v > 0).concat([pmax])) / 4), cmax = Math.round(pmax / 4);
+    out.push('<div class="g4"><div class="kick rise">The league grew</div><div class="h rise d1">' + (cmax > cmin ? 'From ' + cmin + ' court' + (cmin === 1 ? '' : 's') + ' to ' + cmax + ' on busy nights' : cmax + ' courts of padel, every week') + '</div><div class="chart">' + S.part.map((v, i) => '<i class="' + (v >= pmax && pmax >= 12 ? 'c3' : '') + '" style="height:' + (v / pmax * 100) + '%;animation-delay:' + (i * .03) + 's"></i>').join('') + '</div><div class="sub rise d3">Players on court each week. <span class="pill">Lime = our biggest nights</span></div></div>');
+    const tw = S.top(S.wins, 3);
+    if(tw.length >= 3) out.push('<div class="g8"><div class="kick rise">Most court wins</div><div class="h rise d1">The ones who kept winning</div><div class="pod"><div class="p2 pop d2"><span>' + esc(tw[1][0]) + '<small>' + tw[1][1] + ' wins</small></span></div><div class="p1 pop d1"><span>' + esc(tw[0][0]) + '<small>' + tw[0][1] + ' wins</small></span></div><div class="p3 pop d3"><span>' + esc(tw[2][0]) + '<small>' + tw[2][1] + ' wins</small></span></div></div></div>');
+    const rk = S.top(S.r1, 4);
+    if(rk.length) out.push('<div class="g3"><div class="kick rise">Kings of the ladder</div><div class="h rise d1">Weeks spent at #1</div>' + bars(rk, rk[0][1]) + '</div>');
+    const cl = S.climb.filter(c => S.ok.has(c[0]) && c[1] > 0).sort((a,b) => b[1] - a[1]).slice(0, 5).map(c => [c[0], c[1], '+' + c[1] + ' spots']);
+    if(cl.length) out.push('<div class="g6"><div class="kick rise">Biggest climbers</div><div class="h rise d1">Up the ladder, all year</div>' + bars(cl, cl[0][1]) + '<div class="sub rise d5">Rank when first ranked &rarr; today</div></div>');
+    const sk = S.top(S.streak, 50); if(sk.length){ const m = sk[0][1], nm = sk.filter(e => e[1] === m).map(e => e[0]); const who = nm.length === 1 ? nm[0] : nm.length === 2 ? nm[0] + ' & ' + nm[1] : nm.length === 3 ? nm[0] + ', ' + nm[1] + ' & ' + nm[2] : nm.length + ' players';
+      out.push('<div class="g5"><div class="kick rise">Hot streak</div><div class="huge pop d1">' + m + '</div><div class="h rise d2">court wins in a row</div><div class="sub rise d3">' + esc(who) + (nm.length > 1 ? ' share' : ' holds') + ' the longest winning run of the year.</div></div>'); }
+    const at = S.top(S.played, 5); if(at.length) out.push('<div class="g7"><div class="kick rise">Never miss a Thursday</div><div class="h rise d1">Most sessions played</div>' + bars(at, at[0][1]) + '<div class="sub rise d5">Showing up is half the game.</div></div>');
+    const fin = players.filter(p => yrElig(p) && p.rank).sort((a,b) => a.rank - b.rank).slice(0, 5);
+    out.push('<div class="g1"><div class="kick rise">Where we finish the year</div><div class="h rise d1">The top of the ladder</div>' + fin.map((p, i) => '<div class="row rise d' + (i+1) + '"><span class="n" style="width:36px">#' + (i+1) + '</span><span>' + esc(p.name) + '</span></div>').join('') + '<div class="sub rise d5">Final standings of 2026.</div></div>');
+    out.push('<div class="g2"><div class="kick rise">Find yourself</div><div class="h pop d1">Your personal recap</div><div class="sub rise d2" style="font-weight:600">Pick your name for your own 2026 card.</div><select id="yrpick"><option value="">Choose your name…</option>' + players.filter(yrElig).map(p => p.name).sort().map(n => '<option>' + esc(n) + '</option>').join('') + '</select><div id="yrcard"></div><button class="savebtn" id="yrsave" style="display:none">Save my card as an image</button></div>');
+    out.push('<div class="g8"><div class="big pop d1">Thank<br>you.</div><div class="sub rise d3">Every game, every point, every Thursday. See you on court in 2027 &mdash; back Thursday, Jan 7.</div></div>');
+    return out;
+  }
+  function viewReview(prev){
+    if(!yrUnlocked() && !prev) return '<h2 class="sec" style="margin-top:0">2026 Year in Review</h2><div class="card" style="max-width:460px"><p class="muted">Your 2026 recap is coming <b>Friday, December 18</b>. Come back then for the stats, the highlights and your personal card.</p></div>';
+    return '<div class="yr-wrap"><div class="yr-phone" id="yrph"><div class="bars" id="yrbars"></div><div class="tap l" id="yrtl"></div><div class="tap r" id="yrtr"></div><div id="yrslides"></div></div><div class="yr-nav"><button id="yrpv">&larr; Back</button><button id="yrrp">Replay</button><button id="yrnx">Next &rarr;</button></div></div>';
+  }
+  function bindReview(prev){
+    if(!yrUnlocked() && !prev) return;
+    const S = yrStats(); const slides = yrSlides(S);
+    const sl = document.getElementById('yrslides'), bs = document.getElementById('yrbars'); if(!sl) return;
+    sl.innerHTML = slides.map(h => '<div class="slide">' + h + '</div>').join(''); bs.innerHTML = slides.map(() => '<i><b></b></i>').join('');
+    const personal = slides.length - 2; let i = 0;
+    function go(k){ i = Math.max(0, Math.min(slides.length - 1, k)); Array.prototype.forEach.call(sl.children, (e, j) => { e.classList.remove('show'); if(j === i){ void e.offsetWidth; e.classList.add('show'); } }); Array.prototype.forEach.call(bs.children, (e, j) => { e.className = j < i ? 'done' : j === i ? 'on' : ''; }); clearTimeout(yrTimer); if(i !== personal && i < slides.length - 1) yrTimer = setTimeout(() => go(i + 1), 7000); }
+    const pick = document.getElementById('yrpick'), cardEl = document.getElementById('yrcard'), sv = document.getElementById('yrsave'); let cd = null;
+    pick.addEventListener('click', e => { e.stopPropagation(); clearTimeout(yrTimer); });
+    pick.addEventListener('change', () => { clearTimeout(yrTimer); if(pick.value){ cd = yrCardData(pick.value, S); cardEl.innerHTML = yrCardHtml(cd); sv.style.display = ''; } else { cardEl.innerHTML = ''; sv.style.display = 'none'; } });
+    sv.addEventListener('click', e => { e.stopPropagation(); if(cd) yrSaveImage(cd); });
+    document.getElementById('yrtl').addEventListener('click', () => go(i - 1)); document.getElementById('yrtr').addEventListener('click', () => go(i + 1));
+    document.getElementById('yrnx').addEventListener('click', () => go(i + 1)); document.getElementById('yrpv').addEventListener('click', () => go(i - 1)); document.getElementById('yrrp').addEventListener('click', () => go(0));
+    go(0);
+  }
+
   function route(){
+    clearTimeout(yrTimer);
     const parts = (location.hash || '#/results').replace(/^#\/?/,'').split('/');
     let v = parts[0] || 'results'; if(v === 'week') v = 'confirm';
     document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('data-v') === v));
@@ -1650,6 +1812,7 @@
     if(v === 'standings'){ html = viewStandings(); after = bindStandings; }
     else if(v === 'weeks'){ const sel = parseInt(parts[1],10) || playedWeeks[playedWeeks.length-1].n; html = viewWeeks(sel); after = function(){ bindWeeks(sel); }; }
     else if(v === 'trends'){ html = viewTrends(); after = bindTrends; }
+    else if(v === 'review'){ const pv = parts[1] === 'preview'; html = viewReview(pv); after = function(){ bindReview(pv); }; }
     else if(v === 'rules'){ html = viewRules(); }
     else if(v === 'tournament'){ html = viewTournament(); }
     else if(v === 'admin'){ html = viewAdmin(); after = function(){ bindAdmin(); if(adminKey()) loadState().then(function(){ if(currentView()==='admin'){ repaintAdminKeep(); } }); }; }
@@ -1664,6 +1827,7 @@
   function updateChrome(){
     const wi = weekInfo(); const wkNo = live ? live.week : parseInt(nextMatch.week.replace(/\D/g,''),10);
     const chip = document.getElementById('navchip'); if(chip){ const ns = (rawState && rawState.sessions) ? rawState.sessions.length : 1; chip.innerHTML = !wkNo ? '<i></i>Confirmations' : ns > 1 ? '<i></i>' + ns + ' sessions open' : '<i></i>' + wkd(wkNo) + ' \u00b7 ' + wi.confirmed.length + ' confirmed'; }
+    const nv = document.getElementById('navreview'); if(nv) nv.style.display = yrUnlocked() ? '' : 'none';
     const nr = document.getElementById('navrec'); if(nr) nr.style.display = (openResults().length || (rawState && rawState.recView)) ? '' : 'none';
     const b = document.getElementById('brandwk'); if(b) b.textContent = '/ ' + wkd(lastWeekNo);
   }
