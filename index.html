@@ -682,6 +682,14 @@
   })();
 
 
+  /* Inactive (Locked) players are hidden everywhere on the public site; their names stay in the ladder data for internal control (Admin) in case they return.
+     Asdaq (on leave) is the one inactive player kept, at the end of the table. Display-only: ranks/ladder logic are untouched. */
+  const HIDDEN = new Set();
+  (function(){
+    for(let i = players.length - 1; i >= 0; i--){ const p = players[i]; if(p.status === 'Locked' && p.name !== 'Asdaq'){ HIDDEN.add(p.name); players.splice(i, 1); } }
+    weeks.forEach(w => { if(!w.courts) return; w.courts.forEach(c => { c.players = c.players.filter(pl => !HIDDEN.has(pl.name)); }); w.courts = w.courts.filter(c => c.players.length); });
+  })();
+
   /* =========================================================
      DERIVED
      ========================================================= */
@@ -1059,7 +1067,7 @@
     return ov;
   }
   function pickDialog(){
-    const roster = (live && live.roster && live.roster.length ? live.roster : players.map(p=>p.name)).slice().sort((a,b)=>a.localeCompare(b));
+    const roster = (live && live.roster && live.roster.length ? live.roster : players.map(p=>p.name)).filter(n => !HIDDEN.has(n)).sort((a,b)=>a.localeCompare(b));
     const wi = weekInfo();
     const ov = openDialog('<h3>Who are you?</h3><p>Pick your name. You will be asked to confirm before anything changes.</p><input class="field" id="pq" placeholder="Search your name..." autocomplete="off"><div class="plist" id="plist"></div><div class="mbtns"><button class="btn alt" id="pclose">Close</button></div>');
     function draw(q){
