@@ -1857,7 +1857,7 @@
     const chip = document.getElementById('navchip'); if(chip){ const ns = (rawState && rawState.sessions) ? rawState.sessions.length : 1; chip.innerHTML = !wkNo ? '<i></i>Confirmations' : ns > 1 ? '<i></i>' + ns + ' sessions open' : '<i></i>' + wkd(wkNo) + ' \u00b7 ' + wi.confirmed.length + ' confirmed'; }
     const nv = document.getElementById('navreview'); if(nv) nv.style.display = yrUnlocked() ? '' : 'none';
     const nr = document.getElementById('navrec'); if(nr) nr.style.display = (openResults().length || (rawState && rawState.recView)) ? '' : 'none';
-    const b = document.getElementById('brandwk'); if(b) b.textContent = '/ ' + wkd(lastWeekNo);
+    const b = document.getElementById('brandwk'); if(b){ let td = ''; try { const o = {}; new Intl.DateTimeFormat('en-CA', {timeZone:'America/Toronto', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date()).forEach(p => { o[p.type] = p.value; }); td = fmtDate(o.year + '-' + o.month + '-' + o.day); } catch(e){} b.textContent = '/ ' + (td || wkd(lastWeekNo)); }
   }
   function bindWeeks(sel){
     const wk = weeks.find(w=>w.n===sel) || playedWeeks[playedWeeks.length-1];
